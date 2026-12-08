@@ -35,9 +35,11 @@ function renderTrack(){
  $('#songName').textContent=track?.title||t('Nenhuma faixa disponível','No tracks available');
  $('#artist').textContent=track?.artist||'MrRafa7x';
  const cover=$('#cover');
+ cover.alt=track?.cover?t('Capa de ','Cover of ')+track.title+' — '+track.artist:'';
  cover.classList.toggle('album',!!track?.cover);
  cover.onerror=()=>{
   cover.onerror=null;
+  cover.alt='';
   cover.classList.remove('album');
   cover.src='assets/7x.svg';
  };
@@ -47,13 +49,26 @@ function renderTrack(){
 function loadTrack(i,play){
  if(!list().length)return;
  index=(i+list().length)%list().length;
- player.src=list()[index].src;
+ player.pause();
+ player.replaceChildren();
+ player.load();
  renderTrack();
  if(play)start();
 }
 function start(){
  if(!list()[index])return;
  const source=player;
+ if(!source.childElementCount){
+  const track=list()[index];
+  const formats=[[track.opus,'audio/ogg; codecs="opus"'],[track.src,'audio/mpeg']];
+  for(const [url,type] of formats){
+   if(!url)continue;
+   const candidate=document.createElement('source');
+   candidate.type=type;
+   candidate.src=url;
+   source.append(candidate);
+  }
+ }
  $('#artist').textContent=list()[index].artist;
  source.play().catch(err=>{
   if(source===player&&err.name!=='AbortError')$('#artist').textContent=t('Áudio indisponível','Audio unavailable');
@@ -105,12 +120,11 @@ function switchPlaylist(){
  index=savedSession?.index??0;
  shuffle=savedSession?.shuffle??false;
  if(!savedSession){
-  player.preload='metadata';
+  player.preload='none';
   player.volume=.35;
   player.ontimeupdate=player.ondurationchange=updateTime;
   player.onplay=player.onpause=controls;
   player.onended=event=>{if(event.target===player)advance()};
-  if(list().length)player.src=list()[index].src;
  }
  showQueue(false);
  renderQueue();

@@ -4,25 +4,14 @@ const saved=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let en=saved('lang')==='en';
 const t=(pt,eng)=>en?eng:pt;
-const works=[
- ['7x Studios','7XStudios',1],
- ['Wave System','waveSystem',2],
- ['Sky Apps','skyApps',1],
- ['Complexo da Penha','complexoPenha',2],
- ['Novo Cangaço','novoCangaco',1],
- ['MrRafa7x','WallpaperPessoal',3],
- ['Wave System','waveSystem',1],
- ['Sky Apps','skyApps',2],
- ['Complexo da Penha','complexoPenha',1],
- ['MrRafa7x','logoPessoal',1],
- ['GGMAX','anuncioGGMAX',2],
- ['GGMAX V2','anuncioGGMAX2',2],
- ['Minato Bolha','minatoBolha',1],
- ['yGui Bolha','yGuiBolha',1],
- ['MrRafa Bolha','MrRafaBolha',1],
- ['Robux','tabelaDePrecosRobux',2],
- ['Blox Fruits','tabelasDePrecosBloxFruits',2]
-].map(([name,file,type])=>({name,type,src:'art/'+(type===1?'logos-':'banners-')+file+'.webp'}));
+const works=Array.from(document.querySelectorAll('#gallery .card'),card=>{
+ const img=card.querySelector('img');
+ return {
+  card,img,type:Number(card.dataset.type),
+  name:card.querySelector('.caption').firstChild.textContent,
+  src:img.getAttribute('src'),alt:img.alt
+ };
+});
 const categories=()=>[t('Todos','All'),t('Logos','Logos'),t('Banners','Banners'),'Wallpaper'];
 const reveal=new IntersectionObserver(entries=>{
  for(const item of entries){
@@ -37,7 +26,13 @@ function gallery(){
  const collection=filter?works.filter(w=>w.type===filter):works;
  visible=all||filter?collection:collection.slice(0,6);
  $('#filters').innerHTML=categories().map((name,i)=>'<button aria-pressed="'+(i===filter)+'">'+name+'</button>').join('');
- $('#gallery').innerHTML=visible.map((w,i)=>'<button data-index="'+i+'" class="card '+(w.type===1?'logo':'')+'"><span class="frame"><img loading="lazy" src="'+w.src+'" alt=""></span><span class="caption">'+w.name+'<small>'+category(w)+'</small></span></button>').join('');
+ const cards=visible.map((work,i)=>{
+  work.card.dataset.index=i;
+  work.card.querySelector('small').textContent=category(work);
+  work.img.alt=en?category(work)+' — '+work.name+' by MrRafa7x':work.alt;
+  return work.card;
+ });
+ $('#gallery').replaceChildren(...cards);
  $('#more').hidden=!!filter;
  reveal.disconnect();
  document.querySelectorAll('.card .frame').forEach(el=>reveal.observe(el));
@@ -58,7 +53,11 @@ const viewer=$('#viewer');
 function openArt(id){
  current=(id+visible.length)%visible.length;
  const w=visible[current];
- $('#full').src=w.src;$('#full').alt=w.name;
+ const full=$('#full');
+ full.width=w.img.getAttribute('width');
+ full.height=w.img.getAttribute('height');
+ full.alt=w.img.alt;
+ full.src=w.src;
  $('.picture').classList.remove('zoom');
  $('#artName').textContent=w.name;
  $('#category').textContent=category(w);
@@ -178,7 +177,8 @@ $('#copyNick').onclick=async()=>{
  try{await navigator.clipboard.writeText('mrrafa7x');copied=true}
  catch{
   const field=document.createElement('textarea');
-  field.value='mrrafa7x';field.style.cssText='position:fixed;top:0;opacity:0';
+  field.value='mrrafa7x';
+  field.className='clipboard-field';
   document.body.append(field);field.select();
   try{copied=document.execCommand('copy')}catch{}
   field.remove();$('#copyNick').focus({preventScroll:true});

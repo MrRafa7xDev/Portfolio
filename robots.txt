@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mrrafa7x.vercel.app/sitemap.xml

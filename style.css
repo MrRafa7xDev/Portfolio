@@ -5,6 +5,8 @@
 :root{color-scheme:dark;--bg:#060608;--paper:#f4f3f5;--lilac:#b199f7;--dim:#a6a4ae;--pad:6vw;--edge:#ffffff24;scroll-behavior:smooth;scroll-padding-top:80px}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
+.clipboard-field{position:fixed;top:0;opacity:0}
+#mask img,.theatre img,.pair img,.emblem img{height:auto}
 body{background:var(--bg);color:var(--paper);font:500 1rem Space,Arial,sans-serif;overflow-x:hidden}
 a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none;transition:color .2s,background .2s,border-color .2s}
 button{background:none;border:none;padding:0}
@@ -69,7 +71,7 @@ h2{font-size:clamp(3.6rem,8.2vw,11rem);letter-spacing:-.025em}
 .card .caption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:19px;font-size:clamp(1.15rem,1.8vw,2rem);letter-spacing:-.035em}
 .caption small,#category,#position{color:var(--dim);font: .83rem Plex,monospace;letter-spacing:0}
 @media(hover:hover){.card img{filter:grayscale(1)}.card:hover img,.card:focus-visible img{filter:none;transform:scale(1.04)}}
-#more{display:block;margin:58px auto 0;padding:15px 30px;border:1px solid #ffffff60;border-radius:6px}
+#more:not([hidden]){display:block;margin:58px auto 0;padding:15px 30px;border:1px solid #ffffff60;border-radius:6px}
 #more:hover,.pager button:hover,#close:hover{border-color:var(--lilac);color:var(--lilac)}
 [hidden]{display:none!important}
 #about{display:grid;grid-template-columns: .88fr 1.12fr;gap:7vw;align-items:center}
@@ -81,7 +83,7 @@ h2{font-size:clamp(3.6rem,8.2vw,11rem);letter-spacing:-.025em}
 #code{padding:2.4em 1.4em;color:#d3d1da}
 #code div{display:grid;grid-template-columns:3ch auto;gap:1.1ch;white-space:pre-wrap;overflow-wrap:anywhere}
 #code small{color:#847f97;font-size:inherit;user-select:none}
-#code b{color:#b491ff;font-weight:400}#code em{color:#ede8fd}
+#code b{color:#b491ff;font-weight:400}
 #code div:last-child span{color:var(--lilac);animation:blink 1.2s steps(2,end) infinite}
 #contact{text-align:center;position:relative;padding-block:12vw;background:radial-gradient(ellipse at 50% 65%,#321d592e,transparent 64%)}
 .pair{display:flex;justify-content:center;margin-bottom:36px}.pair img{width:64px;filter:invert(.92);transform:rotate(-21deg)}.pair img+img{transform:rotate(18deg) translateY(8px);margin-left:-12px;filter:invert(.62)}

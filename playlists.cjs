@@ -1,4 +1,4 @@
-// Execute com Node.js. Os MP3 são abertos apenas para leitura.
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -28,7 +28,12 @@ function cover(frame) {
   if (image[0] === 255 && image[1] === 216) mime = 'image/jpeg';
   if (image.toString('ascii', 1, 4) === 'PNG') mime = 'image/png';
   if (image.toString('ascii', 8, 12) === 'WEBP') mime = 'image/webp';
-  if (mime) return 'data:' + mime + ';base64,' + image.toString('base64');
+  if (!mime) return;
+  const hash = crypto.createHash('sha256').update(image).digest('hex').slice(0, 12);
+  const extension = mime === 'image/jpeg' ? 'jpg' : mime.slice(6);
+  const asset = 'assets/cover-' + hash + '.' + extension;
+  fs.writeFileSync(path.join(__dirname, asset), image);
+  return asset;
 }
 
 function metadata(filename) {
@@ -82,10 +87,14 @@ function playlist(lang) {
     if (!entry.isFile() || !match) continue;
     const number = Number(match[1]);
     if (!Number.isSafeInteger(number) || number < 1) continue;
-    const info = metadata(path.join(folder, entry.name));
+    const filename = path.join(folder, entry.name);
+    const info = metadata(filename);
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(filename)).digest('hex').slice(0, 12);
+    const opus = 'audio/' + lang + '/' + match[1] + '.' + hash + '.opus';
     tracks.push({
       number,
       src: 'audio/' + lang + '/' + entry.name,
+      opus: fs.existsSync(path.join(__dirname, opus)) ? opus : undefined,
       title: info.title || (lang === 'pt' ? 'Faixa ' : 'Track ') + number,
       artist: info.artist || 'MrRafa7x',
       cover: info.cover

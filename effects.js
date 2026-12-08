@@ -2,7 +2,6 @@ const entry=$('#entry'),aim=$('#aim'),fxButton=$('#soundFx');
 entry.showModal();
 run();
 
-// The meter follows the actual first-screen assets, including the local typefaces.
 const resources=[
  ...[...document.querySelectorAll('.brand img,#mask img,.emblem img')].map(img=>img.decode()),
  ...['1em Anton','1em Space','700 1em Space','1em Plex'].map(font=>document.fonts.load(font))
@@ -14,8 +13,7 @@ function meter(now){
  const time=still?1:Math.max(0,Math.min(1,(now-loadStart)/2500));
  const target=Math.round((completed/resources.length)*100);
  progress=Math.min(target,Math.floor(100*time));
- $('.meter i').style.transform='scaleX('+progress/100+')';
- $('.meter').setAttribute('aria-valuenow',progress);
+ $('.meter').value=progress;
  $('#percent').textContent=progress+'%';
  if(progress===100)$('#loadingText').textContent=t('Pronto para entrar','Ready to enter');
  else if(entry.open)requestAnimationFrame(meter);
@@ -23,7 +21,6 @@ function meter(now){
 resources.forEach(resource=>resource.catch(()=>{}).then(()=>completed++));
 requestAnimationFrame(meter);
 
-// A short, unpitched switch click for the interface. Independent of the music player.
 let context,clickBuffer,sound=false;
 function soundMode(on){
  try{
@@ -68,7 +65,6 @@ $('#audioOn').onclick=e=>{keyboardEntry=e.detail===0;enter(true)};
 $('#audioOff').onclick=e=>{keyboardEntry=e.detail===0;enter(false)};
 entry.oncancel=e=>{e.preventDefault();enter(false)};
 
-// Keep native wheel, touch and keyboard scrolling. The rail only handles thumb dragging.
 const rail=$('#rail'),thumb=$('#rail i'),pointer=matchMedia('(pointer:fine) and (hover:hover) and (forced-colors:none)');
 function syncRail(){
  const total=html.scrollHeight-innerHeight;
@@ -112,7 +108,6 @@ function hideAim(){aim.classList.remove('visible','down');html.classList.remove(
 document.addEventListener('pointerleave',hideAim);
 window.addEventListener('blur',hideAim);
 
-// A narrow band of light follows the pointer over each print.
 $('#gallery').addEventListener('pointermove',e=>{
  const frame=e.target.closest('.frame');
  if(!frame||still||!pointer.matches)return;
@@ -131,7 +126,6 @@ for(const link of document.querySelectorAll('nav a,.primary,#more,footer a')){
  });
 }
 
-// A short split scan on the masks, then a clean silhouette.
 $('#swap').addEventListener('click',()=>{
  if(still)return;
  mask.animate([
