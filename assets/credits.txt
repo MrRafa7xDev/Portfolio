@@ -1,0 +1,9 @@
+Comedy and Tragedy Theatre Masks by OpenClipart. Public domain (CC0).
+https://freesvg.org/comedy-and-tragedy-theatre-masks
+Separated the two masks and adapted their fills and contours.
+
+MaskHappy and MaskSad by Phosphor Icons, MIT (phosphor-license.txt).
+https://github.com/phosphor-icons/core
+
+Anton, Space Grotesk and IBM Plex Mono via Google Fonts. SIL Open Font License, see accompanying license files.
+Portfolio artwork by MrRafa7x.
